@@ -1,0 +1,39 @@
+interfaces: [enp0s3, enp0s8, enp0s9, enp0s10]
+window_sec: 10
+train_sec: 300            # 5 минут обучения
+z_threshold: 3.0          # § 2.1: универсального порога нет
+if_threshold: 0.60        # порог s(x) для Isolation Forest
+mc_trajectories: 1000     # M
+mc_max_steps: 20
+mc_seed: 42
+
+assets:
+  VM1: {value_rub: 1000000, exposure_factor: 0.30, frequency_per_year: 1}
+  VM2: {value_rub: 200000,  exposure_factor: 0.50, frequency_per_year: 1}
+  VM3: {value_rub: 200000,  exposure_factor: 0.50, frequency_per_year: 1}
+  VM4: {value_rub: 200000,  exposure_factor: 0.50, frequency_per_year: 1}
+# ^^^ exposure_factor и frequency_per_year — примерные экспертные значения:
+#     поменять перед защитой. Матрицы и q_uv ниже — также экспертные (§ 2.2.1).
+
+transition_matrix:
+  - [0.90, 0.10, 0.00, 0.00, 0.00, 0.00]
+  - [0.00, 0.20, 0.50, 0.30, 0.00, 0.00]
+  - [0.00, 0.00, 0.40, 0.40, 0.20, 0.00]
+  - [0.00, 0.00, 0.00, 0.30, 0.70, 0.00]
+  - [0.00, 0.00, 0.00, 0.00, 0.40, 0.60]
+  - [0.00, 0.00, 0.00, 0.00, 0.00, 1.00]
+
+scenario_modifications:
+  segmentation: {S1->S2: 0.25, S1->S3: 0.55}
+  monitoring:   {S1->S2: 0.35, S1->S3: 0.45, S2->S2: 0.30, S2->S3: 0.50}
+  response:     {S3->S3: 0.15, S3->S4: 0.85, S4->S4: 0.20, S4->S5: 0.80}
+
+host_q:
+  VM1: {VM2: 0.34, VM3: 0.33, VM4: 0.33}
+  VM2: {VM1: 0.40, VM3: 0.30, VM4: 0.30}
+  VM3: {VM1: 0.40, VM2: 0.30, VM4: 0.30}
+  VM4: {VM1: 0.40, VM2: 0.30, VM3: 0.30}
+
+segments: {VM1: core, VM2: core, VM3: attacker, VM4: segment4}
+segmentation_factor: 0.5
+initial_affected: VM3
